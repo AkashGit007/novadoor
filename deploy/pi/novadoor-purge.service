@@ -1,0 +1,9 @@
+# systemd USER service: deletes visitor records older than 90 days (run by novadoor-purge.timer).
+# Installed by the steps in deploy/pi/ROBOT.md (section E).
+[Unit]
+Description=NovaDoor visitor purge (90 days)
+
+[Service]
+Type=oneshot
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/python scripts/purge_visitors.py --days 90 --yes

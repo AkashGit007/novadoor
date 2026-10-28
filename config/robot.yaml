@@ -1,0 +1,19 @@
+title: "Welcome to Novatech Robo"
+timezone: Asia/Kolkata
+
+# How to SAY a name when the spelling is misleading. Code -> spoken form.
+spoken_names:
+  E001: "Akash"
+
+speaker:
+  engine: windows          # laptop voice. On the Pi use: espeak (or piper)
+listener:
+  engine: typed            # you type visitor answers. On the Pi use: vosk (microphone)
+
+greetings:
+  varied: true             # a different line each time
+  mention_hours: true      # on leaving: "8 hours today, Akash. Thank you for your effort."
+
+screen:
+  enabled: true            # shows what the robot says at http://127.0.0.1:8765
+  title: "Welcome"         # put your company name here

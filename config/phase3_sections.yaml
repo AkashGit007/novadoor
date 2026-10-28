@@ -1,0 +1,32 @@
+# OPTIONAL: all of these values are already the defaults in vision/config.py.
+# Paste this at the end of config/camera_config.yaml only if you want to edit them there.
+
+face:
+  detector_model_path: models/face_detection_yunet_2023mar.onnx
+  embedder_model_path: models/face_recognition_sface_2021dec.onnx
+  detector_score_threshold: 0.8
+  head_region_fraction: 0.5   # search the top half of each person box for a face
+
+quality:                      # a face must pass all of these to be used (see enroll_cli output to tune)
+  min_face_px: 60
+  min_sharpness: 30.0
+  min_brightness: 50
+  max_brightness: 215
+  max_yaw_ratio: 0.45         # 0 = looking straight at the camera
+  max_roll_deg: 25
+
+recognition:
+  gallery_dir: data/enrollment
+  match_threshold: 0.363      # starting value for SFace; run scripts/calibrate_thresholds.py
+  min_margin: 0.05            # best match must beat the second-best employee by this much
+
+identity:
+  votes_required: 3           # k of the last n votes must agree before an identity is locked
+  vote_window: 5
+  min_attempt_interval_s: 0.25
+  unknown_retry_interval_s: 1.0
+  reverify_interval_s: 3.0    # re-check locked tracks now and then (guards against ID swaps)
+  unknown_after_votes: 6
+  max_attempts_per_frame: 2
+  track_ttl_s: 5.0
+

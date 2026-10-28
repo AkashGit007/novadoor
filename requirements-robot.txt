@@ -1,0 +1,3 @@
+# Robot greeter extras (speech recognition). Install on the Pi: .venv/bin/python -m pip install -r requirements-robot.txt
+# Text to speech and microphone capture use system programs (espeak-ng, alsa-utils), see deploy/pi/ROBOT.md.
+vosk>=0.3.45

@@ -1,0 +1,27 @@
+# NovaDoor backend + dashboard in one image.  Build context = the project root (see docker-compose.yml).
+# Stage 1 builds the React dashboard; stage 2 is the Python API, which also serves that dashboard.
+FROM node:20-slim AS web
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+COPY requirements-backend.txt ./
+# test-only packages are not needed at runtime
+RUN grep -v -E '^(pytest|httpx)' requirements-backend.txt > /tmp/req.txt && pip install -r /tmp/req.txt
+COPY backend ./backend
+COPY contracts ./contracts
+COPY alembic.ini ./
+COPY scripts ./scripts
+COPY --from=web /web/dist ./frontend/dist
+RUN useradd --create-home --uid 10001 novadoor
+USER novadoor
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"
+# create/upgrade the tables, then start the API
+CMD ["sh", "-c", "python -m alembic upgrade head && python scripts/run_backend.py --host 0.0.0.0"]

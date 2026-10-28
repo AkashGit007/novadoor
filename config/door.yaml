@@ -1,0 +1,19 @@
+# Written by scripts/calibrate_door.py
+door:
+  p1:
+  - 9
+  - 784
+  p2:
+  - 419
+  - 786
+  inside_point:
+  - 344
+  - 790
+  calibrated_frame_size:
+  - 576
+  - 1024
+  hysteresis_px: 25.0
+  end_margin_px: 40.0
+  track_cooldown_s: 0.5
+  employee_cooldown_s: 3.0
+  pending_timeout_s: 6.0

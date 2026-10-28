@@ -1,0 +1,18 @@
+[Unit]
+Description=NovaDoor door camera worker
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+SupplementaryGroups=video
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/python scripts/run_door.py --headless --backend-url http://127.0.0.1:8000
+Restart=always
+RestartSec=5
+Nice=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

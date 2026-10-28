@@ -1,0 +1,14 @@
+# systemd USER service (it needs your login's audio, which a system service cannot reach).
+# Installed by the steps in deploy/pi/ROBOT.md.
+[Unit]
+Description=NovaDoor robot greeter
+
+[Service]
+Type=simple
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/python scripts/run_greeter.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

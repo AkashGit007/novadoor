@@ -1,0 +1,49 @@
+# Database only (development; run the backend yourself with scripts/run_backend.py):
+#   Start: docker compose -f docker/docker-compose.yml up -d
+#   Stop : docker compose -f docker/docker-compose.yml down        (data is kept)
+#   Wipe : docker compose -f docker/docker-compose.yml down -v     (deletes ALL data)
+# Database + backend + dashboard, all in Docker (open http://127.0.0.1:8000):
+#   Start: docker compose -f docker/docker-compose.yml --profile app up -d --build
+#   Stop : docker compose -f docker/docker-compose.yml --profile app down
+# Needs a filled-in .env first (python scripts/make_secrets.py). Do not run scripts/run_backend.py at the same time (same port 8000).
+services:
+  db:
+    image: postgres:16
+    container_name: novadoor-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: attendance
+      POSTGRES_PASSWORD: attendance        # development only. Use a strong secret in production.
+      POSTGRES_DB: attendance
+    ports:
+      - "127.0.0.1:5433:5432"              # reachable from this PC only, not from the network
+    volumes:
+      - novadoor_pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U attendance -d attendance"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    profiles: ["app"]                      # only starts with --profile app, so the database-only workflow is unchanged
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    image: novadoor-api
+    container_name: novadoor-api
+    restart: unless-stopped
+    env_file: ../.env                      # JWT_SECRET, SERVICE_API_KEY, OFFICE_TIMEZONE, ...
+    environment:
+      DATABASE_URL: postgresql+psycopg://attendance:attendance@db:5432/attendance   # overrides .env: inside Docker the database is "db"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"              # this PC only. Put an HTTPS reverse proxy in front before exposing it
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  novadoor_pgdata:

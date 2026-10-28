@@ -1,0 +1,29 @@
+﻿.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+node_modules/
+dist/
+*.log
+build.log
+.DS_Store
+
+# Private data: never commit
+data/*
+!data/.gitkeep
+clips/
+*.mp4
+*.db
+*.db-shm
+*.db-wal
+*.dump
+*.zip
+*.jsonl
+*.xlsx
+*.csv
+
+# Downloaded by scripts/download_models.py
+models/*
+!models/.gitkeep

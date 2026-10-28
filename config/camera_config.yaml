@@ -1,0 +1,30 @@
+camera:
+  id: cam-main
+  type: webcam            # webcam | rtsp | file | raspberry_pi
+  source: 0               # webcam index, RTSP URL, or video file path
+  width: 1280
+  height: 720
+  fps: 30
+  reconnect_delay_s: 2.0
+  max_reconnect_attempts: 0   # 0 = retry forever
+
+detection:
+  backend: yolo
+  model_path: models/yolov8n.pt
+  confidence: 0.25        # LOW on purpose: the tracker uses weak detections to keep tracks alive
+  iou: 0.5
+  image_size: 480
+  every_n_frames: 2
+  device: cpu             # cpu | cuda:0
+
+tracking:
+  backend: bytetrack_lite
+  high_conf: 0.45         # detections >= this can start tracks
+  low_conf: 0.20          # detections in [low, high) can only rescue existing tracks
+  match_iou: 0.30
+  min_hits: 2             # detections before a track is shown (filters one-frame ghosts)
+  lost_buffer: 30         # frames a lost track is remembered (ID can be recovered)
+  max_coast_frames: 10    # frames a lost track keeps being drawn
+  velocity_damping: 0.9
+
+# Door line, thresholds, cooldowns are added in Phase 4.

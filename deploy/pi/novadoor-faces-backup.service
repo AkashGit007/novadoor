@@ -1,0 +1,8 @@
+# systemd USER service: backs up the encrypted enrolled faces (run by novadoor-faces-backup.timer).
+[Unit]
+Description=NovaDoor enrolled faces backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/python scripts/backup_faces.py
